@@ -1,0 +1,11 @@
+Fontes oficiais consultadas para esta integração (consulta em 2026-12-11)
+
+1. Envio de mensagens pela WhatsApp Business Platform
+https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages
+A documentação da Meta descreve o POST /{WHATSAPP_BUSINESS_PHONE_NUMBER_ID}/messages e os campos comuns messaging_product, to e type. A página (atualizada em 2026-11-04) diz que mensagens de serviço são livres durante a janela de atendimento de 24 horas; fora dessa janela, a empresa deve usar modelos previamente aprovados. Também reforça a necessidade de opt-in.
+
+2. Opt-in para mensagens WhatsApp
+https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in
+A documentação (atualizada em 2026-06-16) exige opt-in antes de empresas enviarem mensagens às pessoas e indica que deve ser claro quem envia e que a pessoa está a autorizar o recebimento.
+
+Estas páginas foram usadas para desenhar a integração de modo que o alerta de administrador utilize um modelo aprovado e não contenha o texto da denúncia. Reveja a documentação atual antes de publicar, pois versões e políticas podem mudar.
