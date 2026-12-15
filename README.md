@@ -10,12 +10,12 @@ Esta cópia funciona como site estático. Não precisa de servidor Node.js, arqu
 
 ## Como o formulário funciona
 
-O formulário prepara duas opções no dispositivo da pessoa:
+A pessoa escolhe um assunto (bullying dentro da escola, bullying fora da escola, cyberbullying, acolhimento emocional/orientação ou outro) e o formulário prepara duas opções no dispositivo:
 
 - **E-mail:** abre o aplicativo com a descrição, assunto e destinatários `andrey.seedorf@acad.ifma.edu.br` e `semmedo.sjribamar@ifma.edu.br` (Comissão de Prevenção ao Bullying e outras formas de Violência do Campus de São José de Ribamar) preenchidos. A pessoa precisa revisar e tocar em **Enviar**.
-- **WhatsApp:** abre uma conversa com uma mensagem contendo somente o protocolo, sem o texto do relato. A pessoa precisa conferir o contato e tocar em **Enviar**.
+- **WhatsApp:** abre uma conversa com o assunto escolhido, sem o texto completo do relato. A pessoa precisa conferir o contato e tocar em **Enviar**.
 
-No cartão da Comissão no Mural, há também atalhos diretos para abrir um e-mail à Comissão ou uma conversa de WhatsApp com uma saudação pronta. Os atalhos não enviam sozinhos; a pessoa deve revisar e confirmar no aplicativo.
+No cartão da Comissão no Mural, há atalhos diretos de e-mail e WhatsApp com opções de assunto em texto. Os atalhos não enviam sozinhos; a pessoa escolhe/revisa o assunto e confirma no aplicativo. O WhatsApp por link não oferece menus interativos; isso exigiria uma integração WhatsApp Business.
 
 O site não confirma que a mensagem foi enviada, não guarda relatos e não faz envio automático. O funcionamento depende de haver aplicativos/contas de e-mail e WhatsApp configurados no dispositivo. Para envio automático, armazenamento, confirmação de entrega ou roteamento confiável, será necessário um backend ou serviço de formulário externo.
 
@@ -25,4 +25,4 @@ O link foi montado com o número informado anteriormente: `+55 98 8445-9896` (em
 
 ## Privacidade
 
-O relato completo só é colocado no rascunho do aplicativo de e-mail depois que a pessoa escolhe essa opção; ele não é enviado ao WhatsApp. O usuário deve conferir os destinatários e o conteúdo antes de confirmar. Evite solicitar ou compartilhar dados pessoais desnecessários. Este formulário não é um canal de emergência.
+O relato completo só é colocado no rascunho do aplicativo de e-mail; pelo WhatsApp é enviado apenas o assunto escolhido. E-mail e WhatsApp podem revelar endereço ou número da conta, portanto o formulário não garante anonimato. O usuário deve conferir os destinatários e o conteúdo antes de confirmar. Evite compartilhar dados pessoais desnecessários. Este formulário não é um canal de emergência.

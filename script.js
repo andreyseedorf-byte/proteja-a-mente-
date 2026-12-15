@@ -41,26 +41,25 @@ if (supportForm && supportFeedback) {
   supportForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const consent = document.querySelector('#consent');
-    const selectedType = supportForm.querySelector('input[name="requestType"]:checked');
-    if (!message.value.trim() || message.value.length > 800 || !consent?.checked || !selectedType) {
+    const selectedTopic = supportForm.querySelector('input[name="conversationTopic"]:checked');
+    if (!message.value.trim() || message.value.length > 800 || !consent?.checked || !selectedTopic) {
       supportFeedback.className = 'form-feedback error';
-      supportFeedback.textContent = 'Preencha a descrição e confirme o aviso de privacidade antes de enviar.';
+      supportFeedback.textContent = 'Escolha um assunto, preencha a descrição e confirme o aviso de privacidade.';
       if (!message.value.trim()) message.focus();
       return;
     }
-    const typeLabels = {
-      orientacao: 'Quero orientação',
-      acolhimento: 'Preciso de acolhimento pedagógico ou emocional',
-      denuncia: 'Quero relatar uma situação',
+    const topicLabels = {
+      bullying_escola: 'Bullying ou violência dentro da escola',
+      bullying_fora: 'Bullying ou violência fora da escola',
+      cyberbullying: 'Cyberbullying ou violência na internet',
+      acolhimento: 'Acolhimento emocional ou orientação',
+      outro: 'Outro assunto',
     };
-    const protocolBytes = new Uint8Array(6);
-    window.crypto.getRandomValues(protocolBytes);
-    const protocol = Array.from(protocolBytes, (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const topic = topicLabels[selectedTopic.value] || 'Outro assunto';
     const contact = document.querySelector('#contact')?.value.trim() || 'Não informado';
-    const subject = `Proteja a Mente — Protocolo ${protocol}`;
+    const subject = `Proteja a Mente — ${topic}`;
     const body = [
-      `Protocolo: ${protocol}`,
-      `Tipo de pedido: ${typeLabels[selectedType.value] || selectedType.value}`,
+      `Assunto: ${topic}`,
       `Contato para retorno: ${contact}`,
       '',
       'Descrição:',
@@ -69,13 +68,13 @@ if (supportForm && supportFeedback) {
     const recipients = 'andrey.seedorf@acad.ifma.edu.br,semmedo.sjribamar@ifma.edu.br';
     const mailto = `mailto:${recipients}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     const whatsappNumber = '559884459896';
-    const whatsappText = `Novo pedido no Proteja a Mente. Protocolo: ${protocol}. O relato completo não está nesta mensagem.`;
+    const whatsappText = `Olá, gostaria de conversar com a Comissão de Prevenção ao Bullying e outras formas de Violência do Campus de São José de Ribamar. Assunto: ${topic}. Não vou enviar o relato completo por este canal.`;
     const whatsapp = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappText)}`;
 
     supportFeedback.className = 'form-feedback success';
     supportFeedback.replaceChildren();
     const status = document.createElement('p');
-    status.textContent = `Mensagem preparada. Protocolo: ${protocol}. Escolha um canal abaixo e confirme o envio no aplicativo.`;
+    status.textContent = `Assunto selecionado: ${topic}. Escolha um canal abaixo e confirme o envio no aplicativo.`;
     const emailLink = document.createElement('a');
     emailLink.className = 'button button-primary';
     emailLink.href = mailto;
@@ -85,13 +84,13 @@ if (supportForm && supportFeedback) {
     whatsappLink.href = whatsapp;
     whatsappLink.target = '_blank';
     whatsappLink.rel = 'noopener noreferrer';
-    whatsappLink.textContent = 'Abrir WhatsApp (somente protocolo)';
+    whatsappLink.textContent = 'Abrir WhatsApp sobre este assunto';
     const actions = document.createElement('div');
     actions.className = 'button-row';
     actions.append(emailLink, whatsappLink);
     const note = document.createElement('small');
     note.className = 'form-note';
-    note.textContent = 'O site não envia nem armazena a mensagem. No e-mail, confira os destinatários e toque em Enviar; no WhatsApp, confira o contato e confirme o envio. Você pode usar um ou ambos os canais.';
+    note.textContent = 'O site não envia nem armazena a mensagem. O e-mail abre o relato completo; o WhatsApp leva somente o assunto escolhido. Confira o contato e toque em Enviar no aplicativo.';
     supportFeedback.append(status, actions, note);
   });
 }
