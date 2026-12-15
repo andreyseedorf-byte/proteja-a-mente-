@@ -38,7 +38,7 @@ if (message && messageCount) {
 }
 
 if (supportForm && supportFeedback) {
-  supportForm.addEventListener('submit', async (event) => {
+  supportForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const consent = document.querySelector('#consent');
     const selectedType = supportForm.querySelector('input[name="requestType"]:checked');
@@ -48,35 +48,51 @@ if (supportForm && supportFeedback) {
       if (!message.value.trim()) message.focus();
       return;
     }
-    const submitButton = supportForm.querySelector('button[type="submit"]');
-    if (submitButton) submitButton.disabled = true;
-    supportFeedback.className = 'form-feedback';
-    supportFeedback.textContent = 'A enviar o pedido…';
-    try {
-      const response = await fetch(supportForm.action || '/api/denuncias', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          requestType: selectedType.value,
-          contact: document.querySelector('#contact')?.value.trim() || '',
-          message: message.value.trim(),
-          consent: consent.checked,
-        }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'Não foi possível enviar. Tente novamente mais tarde.');
-      supportFeedback.className = 'form-feedback success';
-      supportFeedback.textContent = result.whatsappSent
-        ? `Pedido recebido por e-mail. Protocolo: ${result.protocol}. A API do WhatsApp aceitou o aviso para envio.`
-        : `Pedido recebido por e-mail. Protocolo: ${result.protocol}. O aviso WhatsApp ainda não foi confirmado.`;
-      supportForm.reset();
-      if (messageCount) messageCount.textContent = '0';
-    } catch (error) {
-      supportFeedback.className = 'form-feedback error';
-      supportFeedback.textContent = error.message || 'Não foi possível enviar. Tente novamente mais tarde.';
-    } finally {
-      if (submitButton) submitButton.disabled = false;
-    }
+    const typeLabels = {
+      orientacao: 'Quero orientação',
+      acolhimento: 'Preciso de acolhimento pedagógico ou emocional',
+      denuncia: 'Quero relatar uma situação',
+    };
+    const protocolBytes = new Uint8Array(6);
+    window.crypto.getRandomValues(protocolBytes);
+    const protocol = Array.from(protocolBytes, (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const contact = document.querySelector('#contact')?.value.trim() || 'Não informado';
+    const subject = `Proteja a Mente — Protocolo ${protocol}`;
+    const body = [
+      `Protocolo: ${protocol}`,
+      `Tipo de pedido: ${typeLabels[selectedType.value] || selectedType.value}`,
+      `Contato para retorno: ${contact}`,
+      '',
+      'Descrição:',
+      message.value.trim(),
+    ].join('\n');
+    const recipients = 'andrey.seedorf@acad.ifma.edu.br,semmedo.sjribamar@ifma.edu.br';
+    const mailto = `mailto:${recipients}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const whatsappNumber = '559884459896';
+    const whatsappText = `Novo pedido no Proteja a Mente. Protocolo: ${protocol}. O relato completo não está nesta mensagem.`;
+    const whatsapp = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappText)}`;
+
+    supportFeedback.className = 'form-feedback success';
+    supportFeedback.replaceChildren();
+    const status = document.createElement('p');
+    status.textContent = `Mensagem preparada. Protocolo: ${protocol}. Escolha um canal abaixo e confirme o envio no aplicativo.`;
+    const emailLink = document.createElement('a');
+    emailLink.className = 'button button-primary';
+    emailLink.href = mailto;
+    emailLink.textContent = 'Abrir e-mail com o relato';
+    const whatsappLink = document.createElement('a');
+    whatsappLink.className = 'button button-secondary';
+    whatsappLink.href = whatsapp;
+    whatsappLink.target = '_blank';
+    whatsappLink.rel = 'noopener noreferrer';
+    whatsappLink.textContent = 'Abrir WhatsApp (somente protocolo)';
+    const actions = document.createElement('div');
+    actions.className = 'button-row';
+    actions.append(emailLink, whatsappLink);
+    const note = document.createElement('small');
+    note.className = 'form-note';
+    note.textContent = 'O site não envia nem armazena a mensagem. No e-mail, confira os destinatários e toque em Enviar; no WhatsApp, confira o contato e confirme o envio. Você pode usar um ou ambos os canais.';
+    supportFeedback.append(status, actions, note);
   });
 }
 

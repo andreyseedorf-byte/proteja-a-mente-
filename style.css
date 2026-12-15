@@ -152,6 +152,8 @@ input::placeholder, textarea::placeholder { color: #6b8188; }
 .consent { margin: 1.2rem 0; font-size: .88rem; }
 .form-feedback { min-height: 1.6em; margin: 1rem 0 0; font-weight: 750; }
 .form-feedback.success { color: #1b7f5a; }
+.form-feedback.success p { margin: 0 0 .65rem; }
+.form-feedback .form-note { display: block; margin-top: .65rem; font-size: .85rem; font-weight: 500; }
 .form-feedback.error { color: #b4234d; }
 .callout { margin: 1.2rem 0; padding: 1rem; border-left: 4px solid var(--accent); background: #f6f0ff; color: var(--ink-soft); }
 .reading-content { max-width: 72ch; }
