@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b4a57">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Entrar | Proteja a Mente</title>
+  <link rel="stylesheet" href="/login.css">
+  <script type="module" src="/login.js"></script>
+</head>
+<body>
+  <main class="login-shell">
+    <section class="login-card" aria-labelledby="page-title">
+      <img class="brand-mark" src="/img/logo-proteja-a-mente.png" alt="Proteja a Mente">
+      <p class="eyebrow">Acolhimento e informação</p>
+      <h1 id="page-title">Proteja a Mente</h1>
+      <p class="intro">Entre ou crie uma conta individual para acessar o site.</p>
+
+      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+      <div id="auth-panel" hidden>
+        <div class="mode-switch" role="group" aria-label="Escolha entrar ou criar conta">
+          <button type="button" id="login-mode" class="mode-button active" aria-pressed="true">Entrar</button>
+          <button type="button" id="signup-mode" class="mode-button" aria-pressed="false">Criar conta</button>
+        </div>
+
+        <form id="auth-form" novalidate>
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8">
+
+          <div id="confirm-row" hidden>
+            <label for="confirm-password">Confirme a senha</label>
+            <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="8">
+          </div>
+
+          <button id="submit-button" class="primary-button" type="submit">Entrar</button>
+        </form>
+
+        <button id="reset-password" class="text-button" type="button">Esqueci minha senha</button>
+        <p id="signup-note" class="fine-print" hidden>Ao criar a conta, você receberá um link do Firebase para confirmar o e-mail. Não é necessário configurar SMTP.</p>
+      </div>
+
+      <p class="privacy-note">O acesso exige autenticação. O site não armazena denúncias; os canais de denúncia continuam dependendo da sua confirmação no aplicativo de e-mail ou WhatsApp.</p>
+    </section>
+  </main>
+</body>
+</html>

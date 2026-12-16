@@ -1,10 +1,23 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "proteja-a-mente",
+  "main": "./src/worker.js",
   "compatibility_date": "2026-12-16",
   "workers_dev": true,
   "preview_urls": false,
+  "build": {
+    "command": "npm run build"
+  },
+  "vars": {
+    "FIREBASE_API_KEY": "AIzaSyAXFNYapaSxuXTJSMHKPP6KMFeAiz5Wd40",
+    "FIREBASE_AUTH_DOMAIN": "proteja-a-mente-fc045.firebaseapp.com",
+    "FIREBASE_PROJECT_ID": "proteja-a-mente-fc045",
+    "FIREBASE_APP_ID": "1:140463218547:web:7e2f8e4c0277435e022f06"
+  },
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
   }
 }

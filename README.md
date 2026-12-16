@@ -1,8 +1,10 @@
-# Proteja a Mente — versão estática para GitHub Pages
+# Proteja a Mente — autenticação no Cloudflare Worker
 
-Esta cópia funciona como site estático. Não precisa de servidor Node.js, arquivo `.env`, SMTP, API do WhatsApp ou banco de dados.
+As páginas são arquivos estáticos, mas o endereço protegido usa um Cloudflare Worker para validar o login antes de servir cada arquivo. A autenticação individual usa Firebase Authentication; não exige servidor Node.js, SMTP próprio, API do WhatsApp, banco de dados ou cartão no plano Spark.
 
-## Publicar no GitHub Pages
+## GitHub Pages (publicação antiga, sem login)
+
+GitHub Pages serve estes arquivos publicamente e não aplica o middleware do Cloudflare Worker. Não use esse endereço para um site que deve exigir login; mantenha-o ativo somente até a nova versão protegida ser configurada e testada.
 
 1. Envie os arquivos e a pasta `img/` para a raiz do repositório (o arquivo `index.html` deve ficar na raiz).
 2. Em **Settings → Pages**, escolha a branch publicada e a pasta **/(root)**.
@@ -28,15 +30,22 @@ O link foi montado com o número informado anteriormente: `+55 98 8445-9896` (em
 O relato completo só é colocado no rascunho do aplicativo de e-mail; pelo WhatsApp é enviado apenas o assunto escolhido. E-mail e WhatsApp podem revelar endereço ou número da conta, portanto o formulário não garante anonimato. O usuário deve conferir os destinatários e o conteúdo antes de confirmar. Evite compartilhar dados pessoais desnecessários. Este formulário não é um canal de emergência.
 
 
-## Preparar publicação protegida em Cloudflare Workers
+## Login individual no Cloudflare Worker
 
-Esta configuração não altera o GitHub Pages por conta própria. O script `node scripts/build-static.mjs` monta `dist/` com apenas as páginas HTML, `style.css`, `script.js` e `img/`; arquivos de servidor e exemplos de variáveis de ambiente ficam fora do pacote publicado. A pasta `dist/` é gerada e ignorada pelo Git.
+O Worker aplica a verificação no servidor antes de servir qualquer HTML, CSS, JavaScript ou imagem. A tela permite criar conta individual e entrar com e-mail e senha. O Firebase envia o link de confirmação e os links de redefinição usando o serviço de e-mail dele; não é necessário configurar SMTP, WhatsApp, Cloudflare Zero Trust ou cartão de pagamento para usar o Firebase Authentication padrão no plano Spark. A confirmação de e-mail é necessária antes de liberar o site.
 
-1. No painel da Cloudflare, abra **Workers & Pages** e crie um Worker conectando o repositório `andreyseedorf-byte/proteja-a-mente-`. Autorize o aplicativo do GitHub somente para este repositório, se essa opção estiver disponível.
-2. Configure a branch de produção como `main`, o comando de build como `node scripts/build-static.mjs` e mantenha o comando de deploy `npx wrangler deploy`. O arquivo `wrangler.jsonc` já aponta para `dist/` e habilita o endereço `workers.dev`.
-3. Depois que o Worker for publicado, teste as páginas, navegação e imagens pelo endereço `workers.dev`.
-4. No painel do Worker, abra **Access** e proteja o Worker com **All traffic** (não apenas previews). Para permitir login com código enviado por e-mail sem restringir a um domínio, habilite One-time PIN e configure uma política Allow que inclua o método de login One-time PIN. Se quiser limitar o acesso à comunidade do IFMA, use uma política que restrinja o domínio institucional; isso impede usuários sem esse domínio de entrar.
-5. Teste em janela anônima: sem autenticação, o site deve pedir login; com um e-mail permitido, o código de uso único deve permitir o acesso. O login registra a identidade usada para entrar, embora o formulário não armazene o relato.
-6. Só depois de o endereço Cloudflare protegido funcionar, desative a publicação do GitHub Pages em **Settings → Pages**. Enquanto o GitHub Pages continuar ativo, o endereço antigo pode ser acessado sem o novo bloqueio.
+O repositório contém o código de autenticação, mas o login **não fica pronto até que o Firebase seja configurado e os valores públicos do app web sejam fornecidos**. Não publique a proteção com valores ausentes: o Worker deliberadamente nega as páginas protegidas enquanto não houver uma sessão válida.
 
-O login protege o acesso às páginas no Worker; não ativa envio automático de denúncias. O formulário continua preparando e-mail/WhatsApp para revisão e envio manual, sem backend, SMTP ou API do WhatsApp.
+### Configurar o Firebase (plano Spark)
+
+1. Crie um projeto no [Firebase Console](https://console.firebase.google.com/) e permaneça no plano Spark gratuito; não vincule uma conta de faturamento.
+2. Em **Authentication → Sign-in method**, ative apenas **Email/Password**. Não habilite telefone/SMS.
+3. Em **Authentication → Settings → Authorized domains**, adicione o domínio publicado do Worker, por exemplo `proteja-a-mente.andrey-seedorf.workers.dev`. Se depois houver domínio próprio, adicione-o também.
+4. Registre um app **Web** nas configurações do projeto. Separe somente estes valores públicos do objeto `firebaseConfig`: `apiKey`, `authDomain`, `projectId` e `appId`. Eles identificam o app web; não envie senha do Google, chave de conta de serviço, token de acesso ou chave privada.
+5. Preencha esses quatro valores como variáveis `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID` e `FIREBASE_APP_ID` no `wrangler.jsonc` e publique pelo Workers Builds. A configuração web é pública e não substitui a validação criptográfica do Worker.
+6. Teste no endereço do Worker em janela anônima: sem sessão, `/`, cada página HTML e arquivos do site devem negar acesso ou redirecionar para `/login.html`; depois crie uma conta, confirme o e-mail, entre, navegue, recarregue páginas e teste **Sair**.
+7. Somente depois de testar o Worker protegido, desative GitHub Pages em **Settings → Pages**. Enquanto `https://andreyseedorf-byte.github.io/proteja-a-mente-/` continuar publicado, ele pode ser acessado sem passar pelo Worker. O repositório GitHub permanece público e revela o código-fonte.
+
+O cookie de sessão é `Secure`, `HttpOnly` e limitado à validade do ID token do Firebase (aproximadamente uma hora); a tela atualiza a sessão enquanto a pessoa estiver navegando. O Worker verifica assinatura, projeto, expiração e e-mail confirmado. A validação local do token não detecta revogação instantânea de conta; por isso, desative contas comprometidas no Firebase e considere que um token já emitido pode continuar válido até expirar. O navegador mantém a sessão Firebase para possibilitar renovação.
+
+O login protege as páginas no endereço servido pelo Worker; não ativa envio automático de denúncias. O formulário continua preparando e-mail/WhatsApp para revisão e envio manual, sem armazenamento ou envio pelo servidor. A autenticação associa a navegação a uma conta e pode reduzir a percepção de anonimato; o envio continua sujeito ao aplicativo e à conta de e-mail/WhatsApp da pessoa.
