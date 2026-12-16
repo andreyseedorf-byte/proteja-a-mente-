@@ -158,12 +158,12 @@ async function verifyFirebaseIdToken(token, projectId) {
   if (
     protectedHeader.alg !== "RS256" ||
     typeof payload.sub !== "string" || payload.sub.length === 0 ||
+    typeof payload.email !== "string" || payload.email.length === 0 ||
     typeof payload.exp !== "number" || payload.exp <= now ||
     typeof payload.iat !== "number" || payload.iat <= 0 || payload.iat > now + 60 || payload.iat >= payload.exp ||
-    typeof payload.auth_time !== "number" || payload.auth_time <= 0 || payload.auth_time > now + 60 || payload.auth_time > payload.iat + 60 ||
-    payload.email_verified !== true
+    typeof payload.auth_time !== "number" || payload.auth_time <= 0 || payload.auth_time > now + 60 || payload.auth_time > payload.iat + 60
   ) {
-    throw new Error("Claims de autenticação inválidas ou e-mail não verificado.");
+    throw new Error("Claims de autenticação inválidas.");
   }
   return payload;
 }

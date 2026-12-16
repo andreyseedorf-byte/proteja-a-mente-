@@ -12,7 +12,7 @@ function currentRelativePath() {
 }
 
 async function renewWorkerSession(user) {
-  if (!user?.emailVerified || logoutInProgress) return;
+  if (!user || logoutInProgress) return;
   if (activeRenewal) return activeRenewal;
   activeRenewal = (async () => {
     const idToken = await user.getIdToken(true);
@@ -78,7 +78,7 @@ async function start() {
     }
     auth = getAuth(initializeApp(result.config));
     onAuthStateChanged(auth, async (user) => {
-      if (!user?.emailVerified) {
+      if (!user) {
         if (logoutInProgress) return;
         window.location.replace(`/login.html?next=${encodeURIComponent(currentRelativePath())}`);
         return;

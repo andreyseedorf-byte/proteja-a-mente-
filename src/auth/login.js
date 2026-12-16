@@ -3,10 +3,8 @@ import {
   createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
-  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signOut,
 } from "firebase/auth";
 
 const statusBox = document.querySelector("#status");
@@ -77,7 +75,7 @@ function safeNext() {
 }
 
 async function establishSession(user) {
-  if (!user?.emailVerified) throw new Error("Confirme seu e-mail antes de entrar.");
+  if (!user) throw new Error("Não foi possível identificar sua conta.");
   if (sessionRequest) return sessionRequest;
   sessionRequest = (async () => {
     const idToken = await user.getIdToken(true);
@@ -114,25 +112,14 @@ form.addEventListener("submit", async (event) => {
       if (password.length < 8) throw new Error("Use uma senha com pelo menos 8 caracteres.");
       if (password !== confirmInput.value) throw new Error("As senhas digitadas não são iguais.");
       const credential = await createUserWithEmailAndPassword(auth, email, password);
-      await sendEmailVerification(credential.user);
-      await signOut(auth);
-      passwordInput.value = "";
-      confirmInput.value = "";
-      setMode("login");
-      showStatus("Conta criada. Abra o link de confirmação enviado pelo Firebase ao seu e-mail; depois volte aqui para entrar. Não é preciso configurar SMTP.");
+      await establishSession(credential.user);
       return;
     }
 
     const credential = await signInWithEmailAndPassword(auth, email, password);
-    if (!credential.user.emailVerified) {
-      await sendEmailVerification(credential.user);
-      await signOut(auth);
-      showStatus("Antes de entrar, confirme seu e-mail pelo link enviado pelo Firebase. Reenviamos a confirmação.");
-      return;
-    }
     await establishSession(credential.user);
   } catch (error) {
-    showStatus(error?.message?.startsWith("Confirme") || error?.message?.startsWith("Use uma") || error?.message?.startsWith("As senhas")
+    showStatus(error?.message?.startsWith("Use uma") || error?.message?.startsWith("As senhas")
       ? error.message
       : errorMessage(error), "error");
   } finally {
@@ -171,7 +158,7 @@ async function start() {
     auth = getAuth(app);
     panel.hidden = false;
     onAuthStateChanged(auth, async (user) => {
-      if (user?.emailVerified) {
+      if (user) {
         try {
           await establishSession(user);
         } catch {
