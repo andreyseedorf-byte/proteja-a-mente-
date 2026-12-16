@@ -26,3 +26,17 @@ O link foi montado com o número informado anteriormente: `+55 98 8445-9896` (em
 ## Privacidade
 
 O relato completo só é colocado no rascunho do aplicativo de e-mail; pelo WhatsApp é enviado apenas o assunto escolhido. E-mail e WhatsApp podem revelar endereço ou número da conta, portanto o formulário não garante anonimato. O usuário deve conferir os destinatários e o conteúdo antes de confirmar. Evite compartilhar dados pessoais desnecessários. Este formulário não é um canal de emergência.
+
+
+## Preparar publicação protegida em Cloudflare Workers
+
+Esta configuração não altera o GitHub Pages por conta própria. O script `node scripts/build-static.mjs` monta `dist/` com apenas as páginas HTML, `style.css`, `script.js` e `img/`; arquivos de servidor e exemplos de variáveis de ambiente ficam fora do pacote publicado. A pasta `dist/` é gerada e ignorada pelo Git.
+
+1. No painel da Cloudflare, abra **Workers & Pages** e crie um Worker conectando o repositório `andreyseedorf-byte/proteja-a-mente-`. Autorize o aplicativo do GitHub somente para este repositório, se essa opção estiver disponível.
+2. Configure a branch de produção como `main`, o comando de build como `node scripts/build-static.mjs` e mantenha o comando de deploy `npx wrangler deploy`. O arquivo `wrangler.jsonc` já aponta para `dist/` e habilita o endereço `workers.dev`.
+3. Depois que o Worker for publicado, teste as páginas, navegação e imagens pelo endereço `workers.dev`.
+4. No painel do Worker, abra **Access** e proteja o Worker com **All traffic** (não apenas previews). Para permitir login com código enviado por e-mail sem restringir a um domínio, habilite One-time PIN e configure uma política Allow que inclua o método de login One-time PIN. Se quiser limitar o acesso à comunidade do IFMA, use uma política que restrinja o domínio institucional; isso impede usuários sem esse domínio de entrar.
+5. Teste em janela anônima: sem autenticação, o site deve pedir login; com um e-mail permitido, o código de uso único deve permitir o acesso. O login registra a identidade usada para entrar, embora o formulário não armazene o relato.
+6. Só depois de o endereço Cloudflare protegido funcionar, desative a publicação do GitHub Pages em **Settings → Pages**. Enquanto o GitHub Pages continuar ativo, o endereço antigo pode ser acessado sem o novo bloqueio.
+
+O login protege o acesso às páginas no Worker; não ativa envio automático de denúncias. O formulário continua preparando e-mail/WhatsApp para revisão e envio manual, sem backend, SMTP ou API do WhatsApp.
