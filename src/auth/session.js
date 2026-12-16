@@ -33,26 +33,18 @@ async function renewWorkerSession(user) {
   }
 }
 
-function addAccountBar() {
-  if (document.querySelector(".pm-account-bar")) return;
-  const bar = document.createElement("aside");
-  bar.className = "pm-account-bar";
-  bar.setAttribute("role", "region");
-  bar.setAttribute("aria-label", "Sessão da conta");
-  const state = document.createElement("div");
-  state.className = "pm-account-state";
-  const indicator = document.createElement("span");
-  indicator.className = "pm-account-indicator";
-  indicator.setAttribute("aria-hidden", "true");
-  indicator.textContent = "✓";
-  const copy = document.createElement("span");
-  copy.className = "pm-account-copy";
-  const title = document.createElement("strong");
-  title.textContent = "Sessão ativa";
-  const detail = document.createElement("span");
-  detail.textContent = "Conta individual conectada";
-  copy.append(title, detail);
-  state.append(indicator, copy);
+function addLogoutMenuItem() {
+  const menu = document.querySelector("#site-menu");
+  if (!menu || menu.querySelector(".pm-account-menu-item")) return;
+  const item = document.createElement("li");
+  item.className = "pm-account-menu-item";
+  const status = document.createElement("span");
+  status.className = "pm-account-menu-state";
+  status.textContent = "Conta conectada";
+  const feedback = document.createElement("span");
+  feedback.className = "pm-account-menu-feedback";
+  feedback.setAttribute("aria-live", "polite");
+  feedback.hidden = true;
   const logout = document.createElement("button");
   logout.type = "button";
   logout.className = "pm-logout-button";
@@ -60,6 +52,7 @@ function addAccountBar() {
   logout.textContent = "Sair";
   logout.addEventListener("click", async () => {
     logout.disabled = true;
+    status.textContent = "Saindo...";
     logoutInProgress = true;
     if (refreshTimer) clearInterval(refreshTimer);
     try {
@@ -75,15 +68,16 @@ function addAccountBar() {
       if (!response.ok) throw new Error("O Worker não confirmou a remoção do cookie.");
       window.location.replace("/login.html");
     } catch {
-      title.textContent = "Não foi possível sair";
-      detail.textContent = "Tente novamente antes de fechar.";
+      status.textContent = "Conta conectada";
+      feedback.hidden = false;
+      feedback.textContent = "Não foi possível sair. Tente novamente.";
       logout.textContent = "Tentar novamente";
       logout.setAttribute("aria-label", "Tentar novamente sair da conta");
       logout.disabled = false;
     }
   });
-  bar.append(state, logout);
-  document.body.prepend(bar);
+  item.append(status, feedback, logout);
+  menu.append(item);
 }
 
 async function start() {
@@ -101,7 +95,7 @@ async function start() {
         window.location.replace(`/login.html?next=${encodeURIComponent(currentRelativePath())}`);
         return;
       }
-      addAccountBar();
+      addLogoutMenuItem();
       try {
         await renewWorkerSession(user);
       } catch {
