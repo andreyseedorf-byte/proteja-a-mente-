@@ -33,14 +33,30 @@ async function renewWorkerSession(user) {
   }
 }
 
-function addAccountBar(user) {
+function addAccountBar() {
   if (document.querySelector(".pm-account-bar")) return;
-  const bar = document.createElement("div");
+  const bar = document.createElement("aside");
   bar.className = "pm-account-bar";
-  const label = document.createElement("span");
-  label.textContent = "Conta autenticada";
+  bar.setAttribute("role", "region");
+  bar.setAttribute("aria-label", "Sessão da conta");
+  const state = document.createElement("div");
+  state.className = "pm-account-state";
+  const indicator = document.createElement("span");
+  indicator.className = "pm-account-indicator";
+  indicator.setAttribute("aria-hidden", "true");
+  indicator.textContent = "✓";
+  const copy = document.createElement("span");
+  copy.className = "pm-account-copy";
+  const title = document.createElement("strong");
+  title.textContent = "Sessão ativa";
+  const detail = document.createElement("span");
+  detail.textContent = "Conta individual conectada";
+  copy.append(title, detail);
+  state.append(indicator, copy);
   const logout = document.createElement("button");
   logout.type = "button";
+  logout.className = "pm-logout-button";
+  logout.setAttribute("aria-label", "Sair da conta");
   logout.textContent = "Sair";
   logout.addEventListener("click", async () => {
     logout.disabled = true;
@@ -59,12 +75,14 @@ function addAccountBar(user) {
       if (!response.ok) throw new Error("O Worker não confirmou a remoção do cookie.");
       window.location.replace("/login.html");
     } catch {
-      label.textContent = "Não foi possível encerrar a sessão no Worker. Ela pode continuar ativa; tente novamente antes de fechar esta página.";
+      title.textContent = "Não foi possível sair";
+      detail.textContent = "Tente novamente antes de fechar.";
       logout.textContent = "Tentar novamente";
+      logout.setAttribute("aria-label", "Tentar novamente sair da conta");
       logout.disabled = false;
     }
   });
-  bar.append(label, logout);
+  bar.append(state, logout);
   document.body.prepend(bar);
 }
 
@@ -83,7 +101,7 @@ async function start() {
         window.location.replace(`/login.html?next=${encodeURIComponent(currentRelativePath())}`);
         return;
       }
-      addAccountBar(user);
+      addAccountBar();
       try {
         await renewWorkerSession(user);
       } catch {
