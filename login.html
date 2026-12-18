@@ -6,17 +6,18 @@
   <meta name="theme-color" content="#0b4a57">
   <meta name="robots" content="noindex, nofollow">
   <title>Entrar | Proteja a Mente</title>
-  <link rel="stylesheet" href="/login.css">
-  <script type="module" src="/login.js"></script>
+  <link rel="stylesheet" href="login.css">
+  <script type="module" src="login.js"></script>
 </head>
 <body>
   <main class="login-shell">
     <section class="login-card" aria-labelledby="page-title">
-      <img class="brand-mark" src="/img/logo-proteja-a-mente.png" alt="Proteja a Mente">
+      <img class="brand-mark" src="img/logo-proteja-a-mente.png" alt="Proteja a Mente">
       <p class="eyebrow">Acolhimento e informação</p>
       <h1 id="page-title">Proteja a Mente</h1>
       <p class="intro">Entre ou crie uma conta individual para acessar o site.</p>
 
+      <p id="hosting-note" class="status" role="status" aria-live="polite">Cadastro e login funcionam somente no endereço protegido pelo Cloudflare Worker. O GitHub Pages antigo é uma publicação pública e não aplica autenticação.</p>
       <div id="status" class="status" role="status" aria-live="polite" hidden></div>
 
       <div id="auth-panel" hidden>
@@ -44,7 +45,7 @@
         <p id="signup-note" class="fine-print" hidden>Após criar a conta, você entrará no site automaticamente. Use um e-mail válido para poder redefinir a senha depois.</p>
       </div>
 
-      <p class="privacy-note">O acesso exige autenticação. O site não armazena denúncias; os canais de denúncia continuam dependendo da sua confirmação no aplicativo de e-mail ou WhatsApp.</p>
+      <p class="privacy-note">O acesso exige uma conta individual; o Firebase Authentication processa seu e-mail e o navegador mantém uma sessão. Isso não é navegação anônima. O site não armazena denúncias: o envio de mensagens continua dependendo da revisão e confirmação no aplicativo de e-mail ou WhatsApp.</p>
     </section>
   </main>
 </body>

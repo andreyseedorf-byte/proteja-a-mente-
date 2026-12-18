@@ -2,6 +2,7 @@ const menuButton = document.querySelector('.menu-toggle');
 const siteMenu = document.querySelector('#site-menu');
 
 if (menuButton && siteMenu) {
+  document.documentElement.classList.add('js-menu');
   const closeMenu = () => {
     menuButton.setAttribute('aria-expanded', 'false');
     siteMenu.classList.remove('is-open');
@@ -29,12 +30,23 @@ if (menuButton && siteMenu) {
 const supportForm = document.querySelector('#supportForm');
 const message = document.querySelector('#message');
 const messageCount = document.querySelector('#messageCount');
+const messageCountAnnouncement = document.querySelector('#messageCountAnnouncement');
 const supportFeedback = document.querySelector('#supportFeedback');
 
 if (message && messageCount) {
-  const updateCount = () => { messageCount.textContent = String(message.value.length); };
+  let announcementTimer;
+  const updateCount = (announce = true) => {
+    messageCount.textContent = String(message.value.length);
+    if (messageCountAnnouncement && announce) {
+      window.clearTimeout(announcementTimer);
+      announcementTimer = window.setTimeout(() => {
+        messageCountAnnouncement.textContent = `${message.value.length} de 800 caracteres utilizados.`;
+      }, 700);
+    }
+  };
   message.addEventListener('input', updateCount);
-  updateCount();
+  message.addEventListener('blur', updateCount);
+  updateCount(false);
 }
 
 if (supportForm && supportFeedback) {
@@ -229,6 +241,8 @@ if (mythWidget) {
   const statement = document.querySelector('#mythStatement');
   const explanation = document.querySelector('#mythExplanation');
   const feedback = document.querySelector('#mythFeedback');
+  const nextButton = document.querySelector('#mythNext');
+  const answerButtons = [...mythWidget.querySelectorAll('[data-myth-answer]')];
   const renderMyth = () => {
     const item = mythItems[mythIndex];
     label.textContent = item.label;
@@ -238,14 +252,27 @@ if (mythWidget) {
     explanation.textContent = item.explanation;
     feedback.textContent = '';
     feedback.className = 'form-feedback';
+    if (nextButton) nextButton.hidden = true;
+    answerButtons.forEach((button) => { button.disabled = false; });
   };
-  mythWidget.querySelectorAll('[data-myth-answer]').forEach((button) => {
+  answerButtons.forEach((button) => {
     button.addEventListener('click', () => {
       const item = mythItems[mythIndex];
       const correct = button.dataset.mythAnswer === item.answer;
       feedback.className = `form-feedback ${correct ? 'success' : 'error'}`;
       feedback.textContent = correct ? 'Resposta correta. Muito bem!' : `A resposta é “${item.label.toLowerCase()}”. Leia a explicação e tente novamente.`;
-      if (correct) window.setTimeout(() => { mythIndex = (mythIndex + 1) % mythItems.length; renderMyth(); }, 850);
+      if (correct && nextButton) {
+        answerButtons.forEach((answerButton) => { answerButton.disabled = true; });
+        nextButton.hidden = false;
+        nextButton.focus();
+      }
     });
+  });
+  nextButton?.addEventListener('click', () => {
+    mythIndex = (mythIndex + 1) % mythItems.length;
+    renderMyth();
+    const item = mythItems[mythIndex];
+    feedback.textContent = `Afirmação ${mythIndex + 1} de ${mythItems.length}: ${item.statement}`;
+    answerButtons[0]?.focus();
   });
 }

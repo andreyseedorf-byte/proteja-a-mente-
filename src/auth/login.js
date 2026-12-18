@@ -8,6 +8,7 @@ import {
 } from "firebase/auth";
 
 const statusBox = document.querySelector("#status");
+const hostingNote = document.querySelector("#hosting-note");
 const panel = document.querySelector("#auth-panel");
 const form = document.querySelector("#auth-form");
 const emailInput = document.querySelector("#email");
@@ -154,6 +155,7 @@ async function start() {
       showStatus("A configuração do Firebase ainda não foi concluída. O site não libera as páginas sem uma sessão válida.", "error");
       return;
     }
+    if (hostingNote) hostingNote.hidden = true;
     const app = initializeApp(result.config);
     auth = getAuth(app);
     panel.hidden = false;
