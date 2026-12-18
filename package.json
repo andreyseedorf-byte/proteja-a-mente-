@@ -6,7 +6,9 @@
   "description": "Backend de encaminhamento de relatos do protótipo Proteja a Mente",
   "scripts": {
     "start": "node server.js",
-    "build": "node scripts/build-static.mjs"
+    "build": "node scripts/build-static.mjs",
+    "test": "node --test",
+    "check": "npm run build && npm test"
   },
   "engines": {
     "node": ">=20"

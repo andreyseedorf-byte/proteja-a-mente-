@@ -4,6 +4,7 @@ const FIREBASE_CERTS_URL =
   "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
 const SESSION_COOKIE = "__Host-pm_session";
 const MAX_TOKEN_AGE_SECONDS = 60 * 60;
+const MAX_TOKEN_LENGTH = 3800;
 const MAX_SESSION_BODY_BYTES = 16 * 1024;
 const UNKNOWN_KID_REFRESH_WINDOW_MS = 10 * 1000;
 
@@ -138,7 +139,7 @@ async function publicKeyFor(kid) {
 }
 
 async function verifyFirebaseIdToken(token, projectId) {
-  if (typeof token !== "string" || token.length < 100 || token.length > 12000) {
+  if (typeof token !== "string" || token.length < 100 || token.length > MAX_TOKEN_LENGTH) {
     throw new Error("Token ausente ou malformado.");
   }
 
@@ -161,6 +162,7 @@ async function verifyFirebaseIdToken(token, projectId) {
     typeof payload.email !== "string" || payload.email.length === 0 ||
     typeof payload.exp !== "number" || payload.exp <= now ||
     typeof payload.iat !== "number" || payload.iat <= 0 || payload.iat > now + 60 || payload.iat >= payload.exp ||
+    now - payload.iat > MAX_TOKEN_AGE_SECONDS + 60 ||
     typeof payload.auth_time !== "number" || payload.auth_time <= 0 || payload.auth_time > now + 60 || payload.auth_time > payload.iat + 60
   ) {
     throw new Error("Claims de autenticação inválidas.");
@@ -299,6 +301,7 @@ export default {
       "/login.css",
       "/login.js",
       "/img/logo-proteja-a-mente.png",
+      "/img/optimized/logo-proteja-a-mente-860.webp",
     ]);
     if (publicPaths.has(url.pathname) && (request.method === "GET" || request.method === "HEAD")) {
       return serveAsset(request, env, { noStore: true });

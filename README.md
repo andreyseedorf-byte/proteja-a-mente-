@@ -49,3 +49,12 @@ O repositório contém o código de autenticação, mas o login **não fica pron
 O cookie de sessão é `Secure`, `HttpOnly` e limitado à validade do ID token do Firebase (aproximadamente uma hora); a tela atualiza a sessão enquanto a pessoa estiver navegando. O Worker verifica assinatura, projeto, expiração e presença do e-mail no token, mas não confirma que a pessoa controla esse endereço. A validação local do token não detecta revogação instantânea de conta; por isso, desative contas comprometidas no Firebase e considere que um token já emitido pode continuar válido até expirar. O navegador mantém a sessão Firebase para possibilitar renovação.
 
 O login protege as páginas no endereço servido pelo Worker; não ativa envio automático de denúncias. O formulário continua preparando e-mail/WhatsApp para revisão e envio manual, sem armazenamento ou envio pelo servidor. A autenticação associa a navegação a uma conta e pode reduzir a percepção de anonimato; o envio continua sujeito ao aplicativo e à conta de e-mail/WhatsApp da pessoa.
+
+
+## Verificação local e manutenção
+
+Com Node.js 20 ou superior, execute `npm ci` e depois `npm run check` para construir `dist/` e rodar os testes de regressão. O workflow `.github/workflows/quality.yml` repete essa checagem em pushes e pull requests; ele não publica nem altera a configuração do GitHub Pages ou do Cloudflare.
+
+As variantes WebP usadas em `<picture>` podem ser regeneradas com `python3 -m pip install -r requirements-image.txt` e `python3 scripts/optimize-images.py`. O gerador cria arquivos em `img/optimized/` e preserva os PNG/JPEG originais como fallback.
+
+A suíte automatizada usa tokens e certificados de teste gerados localmente; ela não acessa o Firebase de produção nem substitui a validação manual de cadastro, login, renovação de sessão e logout no endereço real do Worker. Mantenha GitHub Pages ativo até confirmar esse fluxo real.
