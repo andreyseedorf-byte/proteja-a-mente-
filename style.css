@@ -180,6 +180,25 @@ details p { margin: 0; padding: 0 1.1rem 1.1rem; color: var(--ink-soft); }
 .news-card p { color: var(--ink-soft); }
 .stats-grid article { border-top: 4px solid var(--brand); }
 .stats-grid strong { display: block; margin-bottom: 1rem; color: var(--accent-dark); font-size: 1.1rem; }
+.stats-grid strong.stat-value { margin-bottom: .8rem; font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -.05em; line-height: 1; }
+.stats-grid h2 { font-size: 1.25rem; }
+.stats-grid .stat-source { margin: 1rem 0 0; font-size: .82rem; font-weight: 700; }
+.quiz-form { display: grid; gap: 1rem; }
+.quiz-form > p { margin: 0; }
+.quiz-form .quiz-group { margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fbfcff; }
+.quiz-form .quiz-group legend { margin-bottom: .55rem; padding-inline: .25rem; font-size: 1.05rem; }
+.quiz-form .quiz-group label { padding: .45rem .4rem; border-radius: 8px; }
+.quiz-result { display: grid; gap: .75rem; color: var(--ink); font-weight: 500; }
+.quiz-result > p { margin: 0; }
+.quiz-result article { padding: 1rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--surface); }
+.quiz-result article h3 { margin-bottom: .4rem; }
+.quiz-result article p { margin: 0; color: var(--ink-soft); font-weight: 500; }
+.quiz-result .button { justify-self: start; }
+.location-status { min-height: 1.6rem; margin: .8rem 0; color: var(--ink-soft); font-weight: 650; }
+.location-privacy-note { margin-top: 1rem !important; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .86rem; }
+.source-list { display: grid; gap: .8rem; padding-left: 1.25rem; }
+.source-list li { padding-left: .2rem; }
+.data-interpretation { margin-top: 1.5rem; }
 .site-footer { margin-top: 2rem; padding-top: 2.5rem; background: var(--brand-dark); color: #dfe5ff; }
 .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.7rem; }
 .site-footer h2 { color: #fff; font-size: 1rem; letter-spacing: 0; }

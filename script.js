@@ -95,17 +95,123 @@ if (supportForm && supportFeedback) {
   });
 }
 
-const quizForm = document.querySelector('#quizForm');
+const quizRoot = document.querySelector('#quizForm');
+const quizSubmit = document.querySelector('#quizSubmit');
 const quizFeedback = document.querySelector('#quizFeedback');
-if (quizForm && quizFeedback) {
-  quizForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const score = quizForm.querySelectorAll('input[name="q"]:checked').length;
-    let text = 'Poucos sinais identificados. Continue observando seus hábitos e mantendo pausas saudáveis.';
-    if (score >= 3 && score <= 5) text = 'Alguns sinais merecem atenção. Converse com alguém de confiança e experimente mudanças pequenas na rotina.';
-    if (score >= 6) text = 'Muitos sinais foram identificados. Procure apoio de uma pessoa de confiança ou de um profissional qualificado.';
-    quizFeedback.className = 'form-feedback success';
-    quizFeedback.innerHTML = `<strong>${score} de 8 itens</strong><br>${text}`;
+if (quizRoot && quizSubmit && quizFeedback) {
+  const guidance = [
+    {
+      value: 'bullying',
+      title: 'Bullying e convivência',
+      text: 'Se a agressão se repete, conte a um adulto de confiança e procure a escola ou a equipe responsável. Registre datas e situações se for seguro; não confronte quem agride sem apoio.',
+    },
+    {
+      value: 'cyber',
+      title: 'Cyberbullying e privacidade',
+      text: 'Guarde links, nomes de perfil e datas; denuncie e bloqueie na plataforma. Não reencaminhe conteúdo ofensivo ou íntimo. Se houver ameaça ou exposição de imagem, peça ajuda a um adulto seguro e use um canal oficial.',
+    },
+    {
+      value: 'crime',
+      title: 'Golpes e segurança digital',
+      text: 'Não compartilhe senhas nem códigos de verificação. Se uma conta ou pagamento foi afetado, fale com o banco ou serviço pelo aplicativo/site oficial, troque a senha comprometida e preserve comprovantes e mensagens.',
+    },
+    {
+      value: 'habits',
+      title: 'Hábitos digitais e bem-estar',
+      text: 'Escolha uma mudança pequena — por exemplo, silenciar notificações durante o estudo ou deixar o aparelho longe na hora de dormir. Se isso afeta seu sono ou seu bem-estar, converse com alguém de confiança ou um profissional.',
+    },
+  ];
+
+  const appendSupportLink = () => {
+    const link = document.createElement('a');
+    link.className = 'button button-secondary';
+    link.href = 'mural.html#canais';
+    link.textContent = 'Ver canais de apoio';
+    quizFeedback.append(link);
+  };
+
+  quizSubmit.addEventListener('click', () => {
+    const selected = new Set([...quizRoot.querySelectorAll('input[name="reflection"]:checked')].map((input) => input.value));
+    quizFeedback.replaceChildren();
+    quizFeedback.className = 'form-feedback quiz-result';
+
+    if (selected.size === 0) {
+      const note = document.createElement('p');
+      note.textContent = 'Você não marcou nenhuma situação. Isso não é um diagnóstico: se algo preocupa você, conversar com alguém de confiança continua sendo uma opção.';
+      quizFeedback.append(note);
+      appendSupportLink();
+      return;
+    }
+
+    const intro = document.createElement('p');
+    intro.className = 'quiz-result-intro';
+    intro.textContent = 'Isto não é uma nota nem confirma um diagnóstico ou crime. Considere as orientações abaixo e escolha o próximo passo que fizer sentido para você.';
+    quizFeedback.append(intro);
+
+    guidance.filter((item) => selected.has(item.value)).forEach((item) => {
+      const card = document.createElement('article');
+      const heading = document.createElement('h3');
+      const paragraph = document.createElement('p');
+      heading.textContent = item.title;
+      paragraph.textContent = item.text;
+      card.append(heading, paragraph);
+      quizFeedback.append(card);
+    });
+
+    appendSupportLink();
+  });
+}
+
+const locationService = document.querySelector('#locationService');
+const locateSupportButton = document.querySelector('#locateSupportButton');
+const locationStatus = document.querySelector('#locationStatus');
+const locationMapLink = document.querySelector('#locationMapLink');
+if (locationService && locateSupportButton && locationStatus && locationMapLink) {
+  let currentCoordinates = null;
+
+  const updateMapLink = () => {
+    const service = locationService.selectedOptions[0]?.textContent.trim() || 'Serviços de apoio';
+    const query = currentCoordinates
+      ? `${service} perto de ${currentCoordinates.latitude.toFixed(3)}, ${currentCoordinates.longitude.toFixed(3)}`
+      : `${service} perto de mim`;
+    locationMapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    locationMapLink.textContent = currentCoordinates
+      ? `Buscar ${service.toLocaleLowerCase('pt-BR')} próximo no Google Maps`
+      : `Buscar ${service.toLocaleLowerCase('pt-BR')} no Google Maps`;
+  };
+
+  locationService.addEventListener('change', updateMapLink);
+  updateMapLink();
+
+  locateSupportButton.addEventListener('click', () => {
+    currentCoordinates = null;
+    updateMapLink();
+    if (!navigator.geolocation) {
+      locationStatus.textContent = 'Este navegador não disponibiliza localização. Você ainda pode usar a busca geral no Google Maps.';
+      return;
+    }
+
+    locateSupportButton.disabled = true;
+    locationStatus.textContent = 'O navegador vai solicitar sua permissão. A localização não será salva pelo site.';
+    navigator.geolocation.getCurrentPosition((position) => {
+      currentCoordinates = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      };
+      updateMapLink();
+      locationStatus.textContent = 'Busca aproximada pronta. As coordenadas só serão enviadas ao Google Maps se você abrir o link.';
+      locateSupportButton.disabled = false;
+    }, (error) => {
+      const messages = {
+        1: 'Permissão não concedida. Você ainda pode usar a busca geral no Google Maps.',
+        2: 'Não foi possível obter a localização. Você ainda pode usar a busca geral no Google Maps.',
+        3: 'A localização demorou demais. Tente novamente ou use a busca geral no Google Maps.',
+      };
+      locationStatus.textContent = messages[error.code] || 'Não foi possível obter a localização. Você ainda pode usar a busca geral no Google Maps.';
+      currentCoordinates = null;
+      updateMapLink();
+      locateSupportButton.disabled = false;
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 30000 });
   });
 }
 
