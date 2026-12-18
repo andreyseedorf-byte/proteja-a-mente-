@@ -5,6 +5,7 @@
   --surface: #ffffff;
   --surface-soft: #eef3ff;
   --surface-tint: #f6f0ff;
+  --logo-surface: transparent;
   --ink: #101432;
   --ink-muted: #485273;
   --heading: #0b0a3b;
@@ -69,6 +70,7 @@
     --surface: #1b2132;
     --surface-soft: #242b40;
     --surface-tint: #30253e;
+    --logo-surface: #ffffff;
     --ink: #f4f2ea;
     --ink-muted: #c2cadb;
     --heading: #d3dcff;
@@ -180,7 +182,7 @@ button { color: inherit; }
 }
 .brand { display: inline-flex; min-width: 0; align-items: center; gap: var(--space-3); color: var(--heading); text-decoration: none; }
 .brand:hover { color: var(--heading); }
-.brand-logo { width: clamp(9.5rem, 22vw, 14rem); max-height: 3.5rem; aspect-ratio: 1723 / 707; object-fit: contain; }
+.brand-logo { width: clamp(9.5rem, 22vw, 14rem); max-height: 3.5rem; aspect-ratio: 1723 / 707; border-radius: var(--radius-sm); background: var(--logo-surface); object-fit: contain; }
 .brand-tagline { max-width: 10rem; color: var(--ink-muted); font-size: 0.75rem; font-weight: 700; line-height: 1.3; }
 .menu-toggle {
   display: inline-flex;
@@ -557,6 +559,8 @@ details p { margin: 0; padding: var(--space-4); color: var(--ink-muted); }
 }
 
 @media (max-width: 767px) {
+  .brand-logo { max-height: 3.75rem; }
+  .brand-tagline { display: none; }
   .pm-account-menu-item { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 0; padding: var(--space-3) var(--space-2) var(--space-1); border-top: 1px solid var(--dark-border); }
   .pm-account-menu-state { grid-column: 1; align-self: center; }
   .pm-account-menu-feedback { grid-column: 1 / -1; }
