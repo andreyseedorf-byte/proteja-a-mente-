@@ -240,6 +240,7 @@ if (locationService && locateSupportButton && locationStatus && locationMapLink)
     }
 
     locateSupportButton.disabled = true;
+    locateSupportButton.setAttribute('aria-busy', 'true');
     locationStatus.textContent = 'O navegador vai solicitar sua permissão. A localização não será salva pelo site.';
     navigator.geolocation.getCurrentPosition((position) => {
       currentCoordinates = {
@@ -247,8 +248,10 @@ if (locationService && locateSupportButton && locationStatus && locationMapLink)
         longitude: position.coords.longitude,
       };
       updateMapLink();
-      locationStatus.textContent = 'Busca aproximada pronta. As coordenadas só serão enviadas ao Google Maps se você abrir o link.';
+      const accuracy = Math.round(position.coords.accuracy);
+      locationStatus.textContent = `Busca aproximada pronta (precisão estimada de ${accuracy} m). As coordenadas só serão enviadas ao Google Maps se você abrir o link.`;
       locateSupportButton.disabled = false;
+      locateSupportButton.removeAttribute('aria-busy');
     }, (error) => {
       const messages = {
         1: 'Permissão não concedida. Você ainda pode usar a busca geral no Google Maps.',
@@ -259,6 +262,7 @@ if (locationService && locateSupportButton && locationStatus && locationMapLink)
       currentCoordinates = null;
       updateMapLink();
       locateSupportButton.disabled = false;
+      locateSupportButton.removeAttribute('aria-busy');
     }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 30000 });
   });
 }
