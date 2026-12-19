@@ -1,33 +1,6 @@
 const menuButton = document.querySelector('.menu-toggle');
 const siteMenu = document.querySelector('#site-menu');
 
-const savedTheme = window.localStorage.getItem('pm-theme');
-if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
-
-function addThemeToggle() {
-  const topbar = document.querySelector('.topbar');
-  if (!topbar || topbar.querySelector('[data-theme-toggle]')) return;
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'theme-toggle';
-  toggle.dataset.themeToggle = '';
-  const updateLabel = () => {
-    const dark = document.documentElement.dataset.theme === 'dark';
-    toggle.textContent = dark ? 'Modo claro' : 'Modo escuro';
-    toggle.setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
-    toggle.setAttribute('aria-pressed', String(dark));
-  };
-  toggle.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    window.localStorage.setItem('pm-theme', next);
-    updateLabel();
-  });
-  updateLabel();
-  topbar.append(toggle);
-}
-addThemeToggle();
-
 if (menuButton && siteMenu) {
   document.documentElement.classList.add('js-menu');
   const closeMenu = () => {
