@@ -761,3 +761,10 @@ input:not([type="radio"]):not([type="checkbox"]):focus, textarea:focus, select:f
 @media (prefers-reduced-motion: reduce) {
   .need-card:hover, .quick-card:hover, .guide-card:hover, .topic-card:hover img { transform: none !important; }
 }
+
+/* Visuais editoriais nas páginas internas. */
+.page-visual { padding-bottom: 0; }
+.page-visual figure { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(12rem, .5fr); align-items: center; gap: 1.25rem; margin: 0; padding: .6rem; border: 1px solid var(--line); border-radius: var(--radius-xl); background: #fff; box-shadow: var(--shadow-md); }
+.page-visual img { width: 100%; max-height: 18rem; border-radius: calc(var(--radius-xl) - .35rem); object-fit: cover; }
+.page-visual figcaption { max-width: 24ch; padding: 1rem; color: var(--ink-muted); font-size: .95rem; font-weight: 650; }
+@media (max-width: 600px) { .page-visual figure { grid-template-columns: 1fr; } .page-visual figcaption { max-width: none; padding: .75rem; } }

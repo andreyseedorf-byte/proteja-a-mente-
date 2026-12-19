@@ -62,7 +62,7 @@ test('todas as imagens têm dimensões, fallback e arquivos responsivos existent
       }
     }
   }
-  assert.equal(totalImages, 24);
+  assert.equal(totalImages, 34);
 
   const home = await readFile(path.join(root, 'index.html'), 'utf8');
   const hero = [...home.matchAll(imageTagPattern)].map((match) => match[0]).find((image) => attribute(image, 'src') === 'img/hero.jpg');
