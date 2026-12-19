@@ -203,7 +203,7 @@ button { color: inherit; }
 .site-nav { border-top: 3px solid var(--on-deep-accent); background: var(--brand-deep); }
 .site-nav > .page-shell { width: min(var(--max), var(--container-width)); }
 .site-nav ul {
-  display: grid;
+  display: none;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   margin: 0;
@@ -542,10 +542,10 @@ details p { margin: 0; padding: var(--space-4); color: var(--ink-muted); }
 
 @media (min-width: 768px) {
   :root { --container-width: calc(100% - 4rem); }
-  .menu-toggle { display: none; }
-  .site-nav ul, html.js-menu .site-nav ul, html.js-menu .site-nav ul.is-open { display: flex; flex-wrap: wrap; align-items: center; }
+  .menu-toggle { display: inline-flex; }
+  .site-nav ul.is-open { display: grid; }
   .site-nav a { padding-inline: var(--space-3); }
-  .site-nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--on-deep-accent); }
+  .site-nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--on-deep-accent); }
   .hero { grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr); align-items: center; }
   .focus-layout, .mural-layout, .reading-layout, .form-layout, .two-column-cards { grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 0.8fr); }
   .myth-layout { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
