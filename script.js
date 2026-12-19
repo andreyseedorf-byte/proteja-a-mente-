@@ -3,18 +3,24 @@ const siteMenu = document.querySelector('#site-menu');
 
 if (menuButton && siteMenu) {
   document.documentElement.classList.add('js-menu');
+  menuButton.setAttribute('aria-label', 'Abrir menu de navegação');
   const closeMenu = () => {
     menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.setAttribute('aria-label', 'Abrir menu de navegação');
     siteMenu.classList.remove('is-open');
   };
 
   menuButton.addEventListener('click', () => {
     const open = menuButton.getAttribute('aria-expanded') === 'true';
     menuButton.setAttribute('aria-expanded', String(!open));
+    menuButton.setAttribute('aria-label', open ? 'Abrir menu de navegação' : 'Fechar menu de navegação');
     siteMenu.classList.toggle('is-open', !open);
   });
 
   siteMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+  document.addEventListener('click', (event) => {
+    if (siteMenu.classList.contains('is-open') && !siteMenu.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
+  });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       closeMenu();
@@ -23,6 +29,18 @@ if (menuButton && siteMenu) {
   });
 
 }
+
+const topButton = document.createElement('button');
+topButton.type = 'button';
+topButton.className = 'back-to-top';
+topButton.textContent = '↑';
+topButton.setAttribute('aria-label', 'Voltar ao topo');
+topButton.hidden = true;
+document.body.append(topButton);
+const updateTopButton = () => { topButton.hidden = window.scrollY < 520; };
+window.addEventListener('scroll', updateTopButton, { passive: true });
+topButton.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+updateTopButton();
 
 const searchForm = document.querySelector('#siteSearchForm');
 const searchInput = document.querySelector('#siteSearch');
