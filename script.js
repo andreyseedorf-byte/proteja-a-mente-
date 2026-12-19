@@ -42,6 +42,27 @@ window.addEventListener('scroll', updateTopButton, { passive: true });
 topButton.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 updateTopButton();
 
+const readingButton = document.createElement('button');
+readingButton.type = 'button';
+readingButton.className = 'reading-preferences';
+readingButton.setAttribute('aria-pressed', 'false');
+readingButton.setAttribute('aria-label', 'Aumentar o tamanho do texto');
+readingButton.textContent = 'A+ Texto';
+document.body.append(readingButton);
+try {
+  if (window.localStorage.getItem('pm-large-text') === 'true') {
+    document.documentElement.classList.add('large-text');
+    readingButton.setAttribute('aria-pressed', 'true');
+    readingButton.setAttribute('aria-label', 'Restaurar o tamanho padrão do texto');
+  }
+} catch { /* armazenamento pode estar bloqueado; o controle continua funcionando nesta visita */ }
+readingButton.addEventListener('click', () => {
+  const enabled = document.documentElement.classList.toggle('large-text');
+  readingButton.setAttribute('aria-pressed', String(enabled));
+  readingButton.setAttribute('aria-label', enabled ? 'Restaurar o tamanho padrão do texto' : 'Aumentar o tamanho do texto');
+  try { window.localStorage.setItem('pm-large-text', String(enabled)); } catch { /* sem persistência */ }
+});
+
 const searchForm = document.querySelector('#siteSearchForm');
 const searchInput = document.querySelector('#siteSearch');
 const searchHint = document.querySelector('#searchHint');
