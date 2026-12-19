@@ -1,6 +1,33 @@
 const menuButton = document.querySelector('.menu-toggle');
 const siteMenu = document.querySelector('#site-menu');
 
+const savedTheme = window.localStorage.getItem('pm-theme');
+if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+
+function addThemeToggle() {
+  const topbar = document.querySelector('.topbar');
+  if (!topbar || topbar.querySelector('[data-theme-toggle]')) return;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'theme-toggle';
+  toggle.dataset.themeToggle = '';
+  const updateLabel = () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    toggle.textContent = dark ? 'Modo claro' : 'Modo escuro';
+    toggle.setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
+    toggle.setAttribute('aria-pressed', String(dark));
+  };
+  toggle.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem('pm-theme', next);
+    updateLabel();
+  });
+  updateLabel();
+  topbar.append(toggle);
+}
+addThemeToggle();
+
 if (menuButton && siteMenu) {
   document.documentElement.classList.add('js-menu');
   const closeMenu = () => {
@@ -25,6 +52,27 @@ if (menuButton && siteMenu) {
   window.addEventListener('resize', () => {
     if (window.matchMedia('(min-width: 768px)').matches) closeMenu();
   });
+}
+
+const searchForm = document.querySelector('#siteSearchForm');
+const searchInput = document.querySelector('#siteSearch');
+const searchHint = document.querySelector('#searchHint');
+if (searchForm && searchInput && searchHint) {
+  const cards = [...document.querySelectorAll('.quick-card, .topic-card')];
+  const filterCards = () => {
+    const query = searchInput.value.trim().toLocaleLowerCase('pt-BR');
+    let visible = 0;
+    cards.forEach((card) => {
+      const matches = !query || card.textContent.toLocaleLowerCase('pt-BR').includes(query);
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    searchHint.textContent = query
+      ? (visible ? `${visible} conteúdo(s) encontrado(s).` : 'Nenhum conteúdo encontrado. Tente outro termo ou acesse a página de ajuda.')
+      : 'Digite uma palavra para filtrar os conteúdos desta página.';
+  };
+  searchInput.addEventListener('input', filterCards);
+  searchForm.addEventListener('submit', (event) => { event.preventDefault(); filterCards(); });
 }
 
 const supportForm = document.querySelector('#supportForm');

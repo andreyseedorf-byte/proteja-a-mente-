@@ -656,3 +656,14 @@ details p { margin: 0; padding: var(--space-4); color: var(--ink-muted); }
   .brand > picture { width: min(9rem, 48vw); }
   .brand-logo { width: 100%; }
 }
+
+/* Preferências explícitas escolhidas pela pessoa usuária. */
+:root[data-theme="light"] { color-scheme: light; --canvas: #f7f6f1; --surface: #fffefa; --surface-soft: #eff4f0; --surface-tint: #f8eee8; --ink: #25332f; --ink-muted: #53645d; --heading: #183f3a; --brand: #176b63; --brand-hover: #10534d; --brand-deep: #173f3b; --brand-soft: #e4f1ec; --on-brand: #ffffff; --on-brand-muted: #e5f4ee; --line: #dce5de; --line-strong: #74867d; --field: #fffefa; --accent: #a84f37; --accent-soft: #f8ece6; }
+:root[data-theme="dark"] { color-scheme: dark; --canvas: #131a17; --surface: #1c2823; --surface-soft: #25362f; --surface-tint: #3a2b25; --ink: #edf3ee; --ink-muted: #c1cec5; --heading: #dcebe2; --brand: #81cbb5; --brand-hover: #a8ddca; --brand-deep: #102c27; --brand-soft: #263b33; --on-brand: #12312a; --on-brand-muted: #d9e9e1; --line: #3d5147; --line-strong: #7d9186; --field: #17211c; --accent: #f0a184; --accent-soft: #4a342b; --focus: #f0a184; }
+.theme-toggle { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; padding: var(--space-2) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--heading); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--brand); background: var(--brand-soft); }
+.search-section { padding-top: 0; }
+.site-search { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
+.site-search input { flex: 1 1 16rem; min-width: 0; }
+.search-hint { min-height: 1.6em; margin: var(--space-3) 0 0; color: var(--ink-muted); font-size: .9rem; }
+@media (max-width: 560px) { .theme-toggle { padding-inline: var(--space-3); font-size: .76rem; } .site-search .button { width: 100%; } }

@@ -173,5 +173,5 @@ async function start() {
   }
 }
 
-setMode("login");
+setMode(new URLSearchParams(window.location.search).get("mode") === "signup" ? "signup" : "login");
 start();
